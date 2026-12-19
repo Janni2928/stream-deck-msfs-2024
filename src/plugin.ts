@@ -11,5 +11,5 @@ streamDeck.actions.registerAction(new GearAction());
 streamDeck.actions.registerAction(new FlapsAction());
 
 await streamDeck.connect();
-streamDeck.logger.info("Flight Deck gestartet – warte auf den Flight Simulator ...");
+streamDeck.logger.info("Stream Deck MSFS 2024 gestartet – warte auf den Flight Simulator ...");
 sim.start();

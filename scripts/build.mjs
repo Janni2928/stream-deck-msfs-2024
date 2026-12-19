@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "com.flightdeck.msfs.sdPlugin");
 
 // ---------- Symbole (aus src/render.ts, damit alles gleich aussieht) ----------
-const tmp = join(root, "node_modules", ".cache", "flightdeck-static.mjs");
+const tmp = join(root, "node_modules", ".cache", "stream-deck-msfs-2024-static.mjs");
 await build({
 	entryPoints: [join(root, "src/render.ts")],
 	outfile: tmp,

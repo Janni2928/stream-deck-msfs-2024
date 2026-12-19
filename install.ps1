@@ -19,4 +19,4 @@ Copy-Item $src $dst -Recurse
 Write-Host "Plugin kopiert nach: $dst"
 
 if (Test-Path $exe) { Start-Process $exe }
-Write-Host 'Fertig! Im Stream Deck findest du rechts die Kategorie "MSFS 2024".' -ForegroundColor Green
+Write-Host 'Fertig! Im Stream Deck findest du rechts die Kategorie "Stream Deck MSFS 2024".' -ForegroundColor Green

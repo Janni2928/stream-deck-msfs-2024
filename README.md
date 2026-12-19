@@ -1,4 +1,4 @@
-# Flight Deck MSFS 2024 – Stream Deck Plugin
+# Stream Deck MSFS 2024
 
 Steuere Autopilot, Fahrwerk, Landeklappen und Lichter im **Microsoft Flight Simulator 2024** direkt vom Stream Deck – mit **Live-Anzeige** auf jeder Taste (z. B. leuchtet „AP“ grün, wenn der Autopilot an ist, und die HDG-Taste zeigt den eingestellten Kurs).
 
@@ -6,7 +6,7 @@ Das Plugin verbindet sich über **SimConnect** mit dem Simulator. Es muss nichts
 
 ## Installation
 
-**Einfach:** Unter [**Releases**](https://github.com/Janni2928/streamdeck-msfs2024/releases/latest) die Datei `Flight-Deck-MSFS-2024-vX.Y.Z.streamDeckPlugin` herunterladen und doppelklicken → Stream Deck installiert das Plugin.
+**Einfach:** Unter [**Releases**](https://github.com/Janni2928/stream-deck-msfs-2024/releases/latest) die Datei `Stream-Deck-MSFS-2024-vX.Y.Z.streamDeckPlugin` herunterladen und doppelklicken → Stream Deck installiert das Plugin.
 
 Selbst erstellen kannst du die Datei mit `npm run build` und danach `.\scripts\pack.ps1` (landet in `dist/`).
 
@@ -20,7 +20,7 @@ npm run build
 
 `install.ps1` startet die Stream-Deck-App kurz neu und kopiert das Plugin hinein.
 
-Danach findest du rechts in der Stream-Deck-App die Kategorie **„MSFS 2024“**.
+Danach findest du rechts in der Stream-Deck-App die Kategorie **„Stream Deck MSFS 2024“**.
 
 ## Aktionen
 

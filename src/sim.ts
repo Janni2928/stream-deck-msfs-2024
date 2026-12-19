@@ -86,7 +86,7 @@ class Sim extends EventEmitter {
 		if (this.connected || this.#connecting) return;
 		this.#connecting = true;
 		try {
-			const { recvOpen, handle } = await open("Stream Deck Flight Deck", Protocol.KittyHawk);
+			const { recvOpen, handle } = await open("Stream Deck MSFS 2024", Protocol.KittyHawk);
 			this.#handle = handle;
 			this.#eventIds.clear();
 			this.simName = recvOpen.applicationName;
