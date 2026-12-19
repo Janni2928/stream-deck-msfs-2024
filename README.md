@@ -6,7 +6,7 @@ Das Plugin verbindet sich über **SimConnect** mit dem Simulator. Es muss nichts
 
 ## Installation
 
-**Einfach:** Unter **Releases** (rechts auf der GitHub-Seite) die Datei `com.flightdeck.msfs.streamDeckPlugin` herunterladen und doppelklicken → Stream Deck installiert das Plugin.
+**Einfach:** Unter [**Releases**](https://github.com/Janni2928/streamdeck-msfs2024/releases/latest) die Datei `Flight-Deck-MSFS-2024-vX.Y.Z.streamDeckPlugin` herunterladen und doppelklicken → Stream Deck installiert das Plugin.
 
 Selbst erstellen kannst du die Datei mit `npm run build` und danach `.\scripts\pack.ps1` (landet in `dist/`).
 
