@@ -2,7 +2,7 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "com.flightdeck.msfs",
   "Name": "Flight Deck MSFS 2024",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Author": "Flight Deck",
   "Description": "Autopilot, Fahrwerk, Klappen und Lichter im Microsoft Flight Simulator 2024 – mit Live-Anzeige auf jeder Taste und Drehregler-Support.",
   "Category": "MSFS 2024",

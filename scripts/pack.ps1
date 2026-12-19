@@ -15,7 +15,7 @@ $out = Join-Path $dist 'com.flightdeck.msfs.streamDeckPlugin'
 if (Test-Path $zip) { Remove-Item $zip }
 if (Test-Path $out) { Remove-Item $out }
 # tar.exe (in Windows enthalten) schreibt saubere ZIP-Pfade mit "/"
-tar.exe -a -c -f $zip -C $stage 'com.flightdeck.msfs.sdPlugin'
+& (Join-Path $env:SystemRoot 'System32\tar.exe') -a -c -f $zip -C $stage 'com.flightdeck.msfs.sdPlugin'
 if ($LASTEXITCODE -ne 0) { throw 'tar fehlgeschlagen' }
 Move-Item $zip $out
 Remove-Item $stage -Recurse -Force

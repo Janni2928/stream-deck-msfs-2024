@@ -90,8 +90,9 @@ export class ToggleAction extends SimAction<ToggleSettings> {
 	override readonly manifestId = `${UUID}.toggle`;
 
 	protected image(s: ToggleSettings): string {
-		const def = TOGGLES[s.fn ?? "ap"] ?? TOGGLES.ap;
-		return toggleKey(s.label?.trim() || def.label, sim.state[def.key] > 0.5, sim.connected);
+		const fn = TOGGLES[s.fn ?? "ap"] ? (s.fn ?? "ap") : "ap";
+		const def = TOGGLES[fn];
+		return toggleKey(fn, s.label?.trim() || def.label, sim.state[def.key] > 0.5, sim.connected);
 	}
 
 	override onKeyDown(ev: KeyDownEvent<ToggleSettings>): void {
@@ -140,7 +141,8 @@ export class ValueAction extends SimAction<ValueSettings> {
 		const mode = s.mode ?? "hold";
 		const hint =
 			mode === "inc" ? `▲ +${step}` : mode === "dec" ? `▼ −${step}` : mode === "sync" ? "SYNC" : `${def.holdLabel} ${holdOn ? "AN" : "AUS"}`;
-		return valueKey(def.label, def.format(sim.state[def.key]), hint, holdOn, sim.connected);
+		const hintColor = mode === "hold" ? (holdOn ? "on" : "off") : "amber";
+		return valueKey(def.icon, def.label, def.format(sim.state[def.key]), hint, hintColor, holdOn, sim.connected);
 	}
 
 	override onKeyDown(ev: KeyDownEvent<ValueSettings>): void {
@@ -205,7 +207,7 @@ export class DialValueAction extends SimAction<DialSettings> {
 	protected image(s: DialSettings): string {
 		const def = valueDef(s.target);
 		const holdOn = sim.state[def.holdKey] > 0.5;
-		return dialCanvas(def.label, def.format(sim.state[def.key]), holdOn, def.holdLabel, sim.connected);
+		return dialCanvas(def.icon, def.label, def.format(sim.state[def.key]), holdOn, def.holdLabel, sim.connected);
 	}
 
 	override onDialRotate(ev: DialRotateEvent<DialSettings>): void {

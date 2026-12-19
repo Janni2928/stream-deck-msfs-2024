@@ -28,6 +28,8 @@ export const TOGGLES: Record<string, ToggleDef> = {
 };
 
 export type ValueDef = {
+	/** Name des Symbols (siehe icons.ts). */
+	icon: string;
 	label: string;
 	key: SimKey;
 	/** Ereignis, das den neuen Wert direkt setzt. */
@@ -52,6 +54,7 @@ const thousands = (v: number): string => Math.round(v).toLocaleString("de-DE");
 
 export const VALUES: Record<string, ValueDef> = {
 	hdg: {
+		icon: "hdg",
 		label: "HDG",
 		key: "hdgBug",
 		setEvent: "HEADING_BUG_SET",
@@ -67,6 +70,7 @@ export const VALUES: Record<string, ValueDef> = {
 		sync: (s) => s.heading,
 	},
 	alt: {
+		icon: "alt",
 		label: "ALT",
 		key: "altSel",
 		setEvent: "AP_ALT_VAR_SET_ENGLISH",
@@ -81,6 +85,7 @@ export const VALUES: Record<string, ValueDef> = {
 		sync: (s) => Math.round(s.altitude / 100) * 100,
 	},
 	vs: {
+		icon: "vs",
 		label: "VS",
 		key: "vsSel",
 		setEvent: "AP_VS_VAR_SET_ENGLISH",
@@ -95,6 +100,7 @@ export const VALUES: Record<string, ValueDef> = {
 		sync: () => 0,
 	},
 	spd: {
+		icon: "spd",
 		label: "IAS",
 		key: "spdSel",
 		setEvent: "AP_SPD_VAR_SET",
@@ -109,6 +115,7 @@ export const VALUES: Record<string, ValueDef> = {
 		sync: (s) => Math.round(s.ias),
 	},
 	crs: {
+		icon: "crs",
 		label: "CRS",
 		key: "crs1",
 		setEvent: "VOR1_SET",
