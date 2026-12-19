@@ -38,19 +38,89 @@
 					<option value="park">Parkbremse</option>
 					<option value="spoilers">Spoiler scharf</option>
 				</optgroup>
+				<optgroup label="Elektrik &amp; Systeme">
+					<option value="battery">Batterie</option>
+					<option value="alternator">Generator</option>
+					<option value="avionics">Avionik</option>
+					<option value="fuelpump">Treibstoffpumpe</option>
+					<option value="pitot">Pitot-Heizung</option>
+					<option value="antiice">Enteisung (Anti-Ice)</option>
+				</optgroup>
+				<optgroup label="Kabine">
+					<option value="seatbelt">Anschnallzeichen</option>
+					<option value="nosmoking">Nichtraucherzeichen</option>
+				</optgroup>
 				<optgroup label="Lichter">
 					<option value="ldg">Landelicht</option>
 					<option value="taxi">Rolllicht</option>
 					<option value="strobe">Strobe</option>
 					<option value="navlt">Positionslichter</option>
 					<option value="beacon">Beacon</option>
+					<option value="cabinlt">Kabinenlicht</option>
+					<option value="panel">Instrumentenbeleuchtung</option>
+					<option value="logo">Logo-Licht</option>
+					<option value="wing">Flügel-Licht</option>
+					<option value="recog">Erkennungslicht</option>
 				</optgroup>
 			</select>
 		</div>
 		<div class="row"><label for="label">Beschriftung</label>
 			<input id="label" type="text" data-key="label" placeholder="automatisch" maxlength="8" />
 		</div>
-		<p class="hint">Der grüne Balken zeigt, ob die Funktion im Flugzeug gerade an ist.</p>
+		<p class="hint">Der Leuchtbalken zeigt, ob die Funktion im Flugzeug gerade an ist. Farbe je Bereich: grün = Autopilot, gelb = Lichter, blau = Elektrik, orange = Flugzeug, lila = Kabine.</p>
+	</div>
+
+	<!-- Befehle -->
+	<div data-for="command" class="hide">
+		<div class="row"><label for="cmd">Befehl</label>
+			<select id="cmd" data-key="cmd" data-default="fuel">
+				<optgroup label="Treibstoff &amp; Wartung">
+					<option value="fuel">Tanken auf 100 %</option>
+					<option value="fuel50">Tanken auf 50 %</option>
+					<option value="repair">Reparieren + volltanken</option>
+				</optgroup>
+				<optgroup label="Flugzeug">
+					<option value="engine">Motor Autostart / aus</option>
+					<option value="pushback">Pushback an/aus</option>
+					<option value="baro">Höhenmesser einstellen (B)</option>
+				</optgroup>
+				<optgroup label="Boden &amp; Kabine">
+					<option value="jetway">Jetway an/ab</option>
+					<option value="door">Haupttür auf/zu</option>
+				</optgroup>
+				<optgroup label="Simulator">
+					<option value="pause">Pause / Weiter</option>
+					<option value="rateup">Sim-Zeit schneller</option>
+					<option value="ratedown">Sim-Zeit langsamer</option>
+				</optgroup>
+			</select>
+		</div>
+		<div class="row"><label for="clabel">Beschriftung</label>
+			<input id="clabel" type="text" data-key="label" placeholder="automatisch" maxlength="10" />
+		</div>
+		<p class="hint">Tanken füllt alle Tanks direkt. In der Karriere kann der Simulator das je nach Einstellung verhindern. „Reparieren + volltanken“ geht nur, wenn die Realismus-Optionen es erlauben.</p>
+	</div>
+
+	<!-- Anzeigen -->
+	<div data-for="info" class="hide">
+		<div class="row"><label for="show">Anzeige</label>
+			<select id="show" data-key="show" data-default="fuel">
+				<option value="fuel">Tank in %</option>
+				<option value="fuelgal">Tank in Gallonen</option>
+				<option value="fuelkg">Tank in kg</option>
+				<option value="altitude">Höhe (ft)</option>
+				<option value="agl">Höhe über Grund (ft)</option>
+				<option value="ias">Geschwindigkeit IAS (kt)</option>
+				<option value="gs">Geschwindigkeit über Grund (kt)</option>
+				<option value="vsact">Steigrate (ft/min)</option>
+				<option value="heading">Kurs</option>
+				<option value="wind">Wind</option>
+				<option value="oat">Außentemperatur</option>
+				<option value="time">Uhrzeit (Ortszeit)</option>
+				<option value="simrate">Sim-Geschwindigkeit</option>
+			</select>
+		</div>
+		<p class="hint">Zeigt den Wert live aus dem Flugzeug an. Die Taste selbst macht nichts.</p>
 	</div>
 
 	<!-- Wert-Taste + Drehregler -->

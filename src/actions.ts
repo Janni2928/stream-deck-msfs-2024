@@ -13,8 +13,8 @@ import {
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
 import { sim } from "./sim";
-import { TOGGLES, VALUES, stepValue, type ValueDef } from "./functions";
-import { dialCanvas, flapsKey, gearKey, toggleKey, valueKey } from "./render";
+import { COLORS, COMMANDS, INFOS, TOGGLES, VALUES, stepValue, type ValueDef } from "./functions";
+import { commandKey, dialCanvas, flapsKey, gearKey, infoKey, toggleKey, valueKey } from "./render";
 
 const UUID = "com.flightdeck.msfs";
 
@@ -92,13 +92,61 @@ export class ToggleAction extends SimAction<ToggleSettings> {
 	protected image(s: ToggleSettings): string {
 		const fn = TOGGLES[s.fn ?? "ap"] ? (s.fn ?? "ap") : "ap";
 		const def = TOGGLES[fn];
-		return toggleKey(fn, s.label?.trim() || def.label, sim.state[def.key] > 0.5, sim.connected);
+		return toggleKey(fn, s.label?.trim() || def.label, sim.state[def.key] > 0.5, sim.connected, def.color);
 	}
 
 	override onKeyDown(ev: KeyDownEvent<ToggleSettings>): void {
 		if (!needSim(ev.action)) return;
 		const def = TOGGLES[ev.payload.settings.fn ?? "ap"] ?? TOGGLES.ap;
 		sim.send(def.event);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Befehle: Tanken, Reparatur, Motor-Autostart, Pushback, Tür, Pause, Sim-Zeit ...
+// ---------------------------------------------------------------------------
+
+type CommandSettings = { cmd?: string; label?: string };
+
+function commandOf(cmd?: string): [string, (typeof COMMANDS)[string]] {
+	const key = cmd && COMMANDS[cmd] ? cmd : "fuel";
+	return [key, COMMANDS[key]];
+}
+
+export class CommandAction extends SimAction<CommandSettings> {
+	override readonly manifestId = `${UUID}.command`;
+
+	protected image(s: CommandSettings): string {
+		const [key, def] = commandOf(s.cmd);
+		const st = sim.state;
+		const label = s.label?.trim() || (typeof def.label === "function" ? def.label(st) : def.label);
+		const iconName = typeof def.icon === "function" ? def.icon(st) : (def.icon ?? key);
+		return commandKey(iconName, label, def.color, sim.connected, def.state?.(st), def.value?.(st));
+	}
+
+	override onKeyDown(ev: KeyDownEvent<CommandSettings>): void {
+		if (!needSim(ev.action)) return;
+		const [, def] = commandOf(ev.payload.settings.cmd);
+		const what = def.run(sim.state);
+		if (what.refuel !== undefined) sim.refuel(what.refuel);
+		if (what.event) sim.send(what.event, what.value ?? 0);
+		void ev.action.showOk();
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Anzeigen: Tank, Höhe, Geschwindigkeit, Wind, Temperatur, Uhrzeit ...
+// ---------------------------------------------------------------------------
+
+type InfoSettings = { show?: string };
+
+export class InfoAction extends SimAction<InfoSettings> {
+	override readonly manifestId = `${UUID}.info`;
+
+	protected image(s: InfoSettings): string {
+		const key = s.show && INFOS[s.show] ? s.show : "fuel";
+		const def = INFOS[key];
+		return infoKey(def.icon ?? key, def.label, def.value(sim.state), def.unit, COLORS.info, sim.connected);
 	}
 }
 

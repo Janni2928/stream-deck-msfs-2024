@@ -3,12 +3,16 @@
  *
  * - Verbindet sich automatisch (und immer wieder), sobald der Simulator läuft.
  * - Liest alle benötigten Sim-Variablen ~10x pro Sekunde (nur bei Änderung).
+ *   Jede Variable hat ihre eigene Abfrage: Kennt ein Flugzeug eine Variable
+ *   nicht, bleibt nur diese eine auf 0 – alle anderen funktionieren weiter.
  * - Schickt Ereignisse (K-Events) wie AP_MASTER oder GEAR_TOGGLE an den Sim.
+ * - Kann Werte direkt setzen (z. B. Tankinhalt).
  */
 import { EventEmitter } from "node:events";
 import {
 	open,
 	Protocol,
+	RawBuffer,
 	SimConnectConstants,
 	SimConnectDataType,
 	SimConnectPeriod,
@@ -19,8 +23,24 @@ import streamDeck from "@elgato/streamdeck";
 
 const log = streamDeck.logger.createScope("SimConnect");
 
-/** Alle Werte, die wir aus dem Simulator lesen. Reihenfolge = Reihenfolge im Datenpaket. */
+/** Alle Tanks des klassischen Tanksystems (lesbar und beschreibbar, in Gallonen). */
+export const TANKS = [
+	"CENTER",
+	"CENTER2",
+	"CENTER3",
+	"LEFT MAIN",
+	"LEFT AUX",
+	"LEFT TIP",
+	"RIGHT MAIN",
+	"RIGHT AUX",
+	"RIGHT TIP",
+	"EXTERNAL1",
+	"EXTERNAL2",
+] as const;
+
+/** Alle Werte, die wir aus dem Simulator lesen: [Schlüssel, Sim-Variable, Einheit]. */
 const VARS = [
+	// Autopilot
 	["apMaster", "AUTOPILOT MASTER", "Bool"],
 	["apHdg", "AUTOPILOT HEADING LOCK", "Bool"],
 	["apAlt", "AUTOPILOT ALTITUDE LOCK", "Bool"],
@@ -39,34 +59,68 @@ const VARS = [
 	["vsSel", "AUTOPILOT VERTICAL HOLD VAR", "Feet/minute"],
 	["spdSel", "AUTOPILOT AIRSPEED HOLD VAR", "Knots"],
 	["crs1", "NAV OBS:1", "Degrees"],
+	// Fahrwerk, Klappen, Bremse
 	["gearHandle", "GEAR HANDLE POSITION", "Bool"],
 	["gearPct", "GEAR TOTAL PCT EXTENDED", "Percent"],
 	["gearRetractable", "IS GEAR RETRACTABLE", "Bool"],
 	["onGround", "SIM ON GROUND", "Bool"],
 	["parkBrake", "BRAKE PARKING POSITION", "Bool"],
+	["spoilersArmed", "SPOILERS ARMED", "Bool"],
+	["flapsIndex", "FLAPS HANDLE INDEX", "Number"],
+	["flapsCount", "FLAPS NUM HANDLE POSITIONS", "Number"],
+	// Lichter
 	["lightLanding", "LIGHT LANDING", "Bool"],
 	["lightTaxi", "LIGHT TAXI", "Bool"],
 	["lightStrobe", "LIGHT STROBE", "Bool"],
 	["lightNav", "LIGHT NAV", "Bool"],
 	["lightBeacon", "LIGHT BEACON", "Bool"],
-	["spoilersArmed", "SPOILERS ARMED", "Bool"],
-	["flapsIndex", "FLAPS HANDLE INDEX", "Number"],
-	["flapsCount", "FLAPS NUM HANDLE POSITIONS", "Number"],
+	["lightCabin", "LIGHT CABIN", "Bool"],
+	["lightPanel", "LIGHT PANEL", "Bool"],
+	["lightLogo", "LIGHT LOGO", "Bool"],
+	["lightWing", "LIGHT WING", "Bool"],
+	["lightRecog", "LIGHT RECOGNITION", "Bool"],
+	// Elektrik, Systeme, Kabine
+	["battery", "ELECTRICAL MASTER BATTERY", "Bool"],
+	["alternator", "GENERAL ENG MASTER ALTERNATOR:1", "Bool"],
+	["avionics", "AVIONICS MASTER SWITCH", "Bool"],
+	["fuelPump", "GENERAL ENG FUEL PUMP SWITCH:1", "Bool"],
+	["pitot", "PITOT HEAT", "Bool"],
+	["antiIce", "GENERAL ENG ANTI ICE POSITION:1", "Bool"],
+	["seatbelts", "CABIN SEATBELTS ALERT SWITCH", "Bool"],
+	["noSmoking", "CABIN NO SMOKING ALERT SWITCH", "Bool"],
+	["engRunning", "GENERAL ENG COMBUSTION:1", "Bool"],
+	["pushback", "PUSHBACK STATE", "Enum"],
+	["door", "EXIT OPEN:0", "Percent"],
+	// Treibstoff
+	["fuelTotal", "FUEL TOTAL QUANTITY", "Gallons"],
+	["fuelCap", "FUEL TOTAL CAPACITY", "Gallons"],
+	["fuelWeight", "FUEL TOTAL QUANTITY WEIGHT", "Pounds"],
+	...TANKS.map((t, i) => [`tankCap${i}`, `FUEL TANK ${t} CAPACITY`, "Gallons"] as const),
+	// Flugdaten
 	["heading", "PLANE HEADING DEGREES MAGNETIC", "Degrees"],
 	["altitude", "INDICATED ALTITUDE", "Feet"],
+	["agl", "PLANE ALT ABOVE GROUND", "Feet"],
 	["ias", "AIRSPEED INDICATED", "Knots"],
+	["gs", "GROUND VELOCITY", "Knots"],
+	["vsActual", "VERTICAL SPEED", "Feet/minute"],
+	["windDir", "AMBIENT WIND DIRECTION", "Degrees"],
+	["windSpd", "AMBIENT WIND VELOCITY", "Knots"],
+	["oat", "AMBIENT TEMPERATURE", "Celsius"],
+	["localTime", "LOCAL TIME", "Seconds"],
+	["simRate", "SIMULATION RATE", "Number"],
 ] as const;
 
-export type SimKey = (typeof VARS)[number][0];
+export type SimKey = (typeof VARS)[number][0] | "paused";
 export type SimState = Record<SimKey, number>;
 
-const DEF_ID = 1;
-const REQ_ID = 1;
+/** Definitions-/Abfrage-IDs: 1..N = Lesen, 1000+ = Tanks schreiben. */
+const TANK_WRITE_BASE = 1000;
+const PAUSE_EVENT_ID = 1;
 const RETRY_MS = 5000;
 
 class Sim extends EventEmitter {
 	/** Aktuelle Werte aus dem Sim (0, solange nicht verbunden). */
-	readonly state = Object.fromEntries(VARS.map(([k]) => [k, 0])) as SimState;
+	readonly state = Object.fromEntries([...VARS.map(([k]) => [k, 0]), ["paused", 0]]) as SimState;
 	connected = false;
 	/** Name des Simulators, z. B. "SunRise" für MSFS 2024. */
 	simName = "";
@@ -76,6 +130,7 @@ class Sim extends EventEmitter {
 	#nextEventId = 100;
 	#connecting = false;
 	#timer: NodeJS.Timeout | null = null;
+	#emitPending = false;
 
 	/** Startet den (endlosen) Verbindungsversuch. */
 	start(): void {
@@ -92,25 +147,40 @@ class Sim extends EventEmitter {
 			this.simName = recvOpen.applicationName;
 			log.info(`Verbunden mit ${recvOpen.applicationName}`);
 
-			for (const [, name, unit] of VARS) {
-				handle.addToDataDefinition(DEF_ID, name, unit, SimConnectDataType.FLOAT64);
-			}
-			handle.requestDataOnSimObject(
-				REQ_ID,
-				DEF_ID,
-				SimConnectConstants.OBJECT_ID_USER,
-				SimConnectPeriod.SIM_FRAME,
-				DataRequestFlag.DATA_REQUEST_FLAG_CHANGED,
-				0,
-				5, // nur jedes 6. Frame -> ca. 10 Updates/s, schont CPU
-			);
+			// Jede Variable einzeln abonnieren (robust gegen unbekannte Variablen)
+			VARS.forEach(([, name, unit], i) => {
+				const id = i + 1;
+				handle.addToDataDefinition(id, name, unit, SimConnectDataType.FLOAT64);
+				handle.requestDataOnSimObject(
+					id,
+					id,
+					SimConnectConstants.OBJECT_ID_USER,
+					SimConnectPeriod.SIM_FRAME,
+					DataRequestFlag.DATA_REQUEST_FLAG_CHANGED,
+					0,
+					5, // nur jedes 6. Frame -> ca. 10 Updates/s, schont CPU
+				);
+			});
+			// Tanks zum Schreiben
+			TANKS.forEach((t, i) => {
+				handle.addToDataDefinition(TANK_WRITE_BASE + i, `FUEL TANK ${t} QUANTITY`, "Gallons", SimConnectDataType.FLOAT64);
+			});
+			// Pause-Zustand
+			handle.subscribeToSystemEvent(PAUSE_EVENT_ID, "Pause");
 
 			handle.on("simObjectData", (recv) => {
-				if (recv.requestID !== REQ_ID) return;
-				for (const [key] of VARS) this.state[key] = recv.data.readFloat64();
-				this.emit("update");
+				const entry = VARS[recv.requestID - 1];
+				if (!entry) return;
+				this.state[entry[0]] = recv.data.readFloat64();
+				this.#scheduleEmit();
 			});
-			handle.on("exception", (ex) => log.warn(`SimConnect-Fehler: ${JSON.stringify(ex)}`));
+			handle.on("event", (ev) => {
+				if (ev.clientEventId === PAUSE_EVENT_ID) {
+					this.state.paused = ev.data ? 1 : 0;
+					this.#scheduleEmit();
+				}
+			});
+			handle.on("exception", (ex) => log.debug(`SimConnect-Hinweis: ${JSON.stringify(ex)}`));
 			handle.on("quit", () => this.#lost("Simulator beendet"));
 			handle.on("close", () => this.#lost("Verbindung geschlossen"));
 			handle.on("error", (err) => this.#lost(`Fehler: ${String(err)}`));
@@ -123,6 +193,16 @@ class Sim extends EventEmitter {
 		} finally {
 			this.#connecting = false;
 		}
+	}
+
+	/** Viele Werte ändern sich gleichzeitig: nur einmal pro ~50 ms neu zeichnen. */
+	#scheduleEmit(): void {
+		if (this.#emitPending) return;
+		this.#emitPending = true;
+		setTimeout(() => {
+			this.#emitPending = false;
+			this.emit("update");
+		}, 50);
 	}
 
 	#lost(reason: string): void {
@@ -170,10 +250,34 @@ class Sim extends EventEmitter {
 		return true;
 	}
 
+	/**
+	 * Füllt alle Tanks auf `percent` Prozent ihres Fassungsvermögens.
+	 * Schreibt die Tankinhalte direkt; zusätzlich (bei 100 %) das Sim-Ereignis
+	 * ADD_FUEL_QUANTITY für Flugzeuge mit neuem Tanksystem.
+	 */
+	refuel(percent = 100): boolean {
+		const handle = this.#handle;
+		if (!this.connected || !handle) return false;
+		const frac = Math.min(1, Math.max(0, percent / 100));
+		TANKS.forEach((_, i) => {
+			const cap = this.state[`tankCap${i}` as SimKey];
+			if (!(cap > 0)) return;
+			const buf = new RawBuffer(8);
+			buf.writeFloat64(cap * frac);
+			handle.setDataOnSimObject(TANK_WRITE_BASE + i, SimConnectConstants.OBJECT_ID_USER, {
+				buffer: buf,
+				arrayCount: 0,
+				tagged: false,
+			});
+		});
+		if (frac >= 1) this.send("ADD_FUEL_QUANTITY", 65535);
+		return true;
+	}
+
 	/** Setzt einen Wert lokal sofort (damit die Tasten ohne Verzögerung reagieren). */
 	setLocal(key: SimKey, value: number): void {
 		this.state[key] = value;
-		this.emit("update");
+		this.#scheduleEmit();
 	}
 }
 

@@ -26,7 +26,9 @@ Danach findest du rechts in der Stream-Deck-App die Kategorie **„Stream Deck M
 
 | Aktion | Was sie macht | Anzeige |
 |---|---|---|
-| **Autopilot-Schalter** | AP, FD, HDG, NAV, APR, REV, ALT, VS, FLC, SPD, YD, LVL, A/T – oder Parkbremse, Spoiler scharf, Lande-/Roll-/Strobe-/Positionslicht, Beacon | Grüner Balken + Rahmen = an |
+| **Schalter** | Autopilot (AP, FD, HDG, NAV, APR, REV, ALT, VS, FLC, SPD, YD, LVL, A/T), Parkbremse, Spoiler, Batterie, Generator, Avionik, Treibstoffpumpe, Pitot-Heizung, Enteisung, Anschnall-/Nichtraucherzeichen und 10 Lichter | Leuchtbalken in der Farbe des Bereichs = an |
+| **Befehl** | **Tanken auf 100 %** oder 50 %, Reparieren, Motor-Autostart/aus, Pushback, Jetway, Tür, Höhenmesser (B), Pause, Sim-Zeit schneller/langsamer | Tankfüllung, Sim-Zeit oder Zustand |
+| **Anzeige** | Tank (%, gal, kg), Höhe, Höhe über Grund, IAS, Geschwindigkeit über Grund, Steigrate, Kurs, Wind, Temperatur, Uhrzeit, Sim-Zeit | Live-Wert |
 | **Autopilot-Wert** | HDG, ALT, VS, IAS oder CRS: **Plus**, **Minus**, **Sync** oder **Anzeigen + Modus an/aus**. Plus/Minus gedrückt halten = schnell weiterzählen | Aktueller Wert groß, Modus grün wenn aktiv |
 | **Autopilot-Drehregler** (Stream Deck +) | Drehen = Wert, gedrückt drehen = große Schritte, drücken = Modus an/aus, antippen = Sync | Wert + Modus-Lampe im Touch-Strip |
 | **Fahrwerk** | Umschalten, nur hoch oder nur runter. **Bodenschutz**: am Boden wird nicht eingefahren | 3 Lampen: grün = unten, rot = fährt, grau = oben |
@@ -52,6 +54,8 @@ Was eine Taste tut, stellst du unten im Stream-Deck-Fenster ein, wenn du die Tas
 ## Gut zu wissen
 
 - Wenn kein Sim läuft, steht auf den Tasten **„KEIN SIM“**; Drücken zeigt ein gelbes Warndreieck.
+- Farben: grün = Autopilot, gelb = Lichter, blau = Elektrik & Systeme, orange = Flugzeug, lila = Kabine, hellblau = Simulator, bernstein = Treibstoff.
+- **Tanken** schreibt die Tankinhalte direkt. In der **Karriere** kann der Simulator das je nach Einstellung blockieren. **Reparieren** funktioniert nur, wenn die Realismus-Optionen es erlauben.
 - Das Plugin nutzt die Standard-Ereignisse des Simulators (z. B. `AP_MASTER`, `GEAR_TOGGLE`, `HEADING_BUG_SET`). Das funktioniert mit den Flugzeugen von Asobo/Microsoft und den meisten anderen. **Sehr komplexe Add-ons** (z. B. PMDG, Fenix, FBW A32NX) haben oft eigene Systeme und reagieren auf manche Tasten nicht.
 - Bei Airbus-artigen Flugzeugen heißt der Geschwindigkeitsmodus oft anders – „IAS“ setzt den AP-Geschwindigkeitswert, die Modus-Taste schaltet FLC.
 
