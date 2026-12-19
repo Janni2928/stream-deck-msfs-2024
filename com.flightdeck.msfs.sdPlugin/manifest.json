@@ -2,9 +2,9 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "com.flightdeck.msfs",
   "Name": "Stream Deck MSFS 2024",
-  "Version": "1.4.0.0",
+  "Version": "1.5.0.0",
   "Author": "Janni2928",
-  "Description": "Stream Deck MSFS 2024",
+  "Description": "Microsoft Flight Simulator 2024 am Stream Deck: Autopilot, Fahrwerk, Klappen, Lichter, Trimmung, Funk und Live-Anzeigen.",
   "Category": "Stream Deck MSFS 2024",
   "CategoryIcon": "imgs/category",
   "Icon": "imgs/plugin",
@@ -14,34 +14,57 @@
     "Version": "24",
     "Debug": "enabled"
   },
-  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
-  "Software": { "MinimumVersion": "7.1" },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
   "Actions": [
     {
       "UUID": "com.flightdeck.msfs.toggle",
-      "Name": "Stream Deck MSFS 2024",
+      "Name": "Schalter",
       "Icon": "imgs/list/toggle",
       "Tooltip": "AP, FD, HDG, NAV, APR, ALT, VS, FLC, YD, A/T … oder Lichter und Parkbremse. Zeigt live, ob es an ist.",
       "PropertyInspectorPath": "ui/pi.html",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "imgs/keys/toggle", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/keys/toggle",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.flightdeck.msfs.value",
-      "Name": "Stream Deck MSFS 2024",
+      "Name": "Autopilot-Wert",
       "Icon": "imgs/list/value",
       "Tooltip": "HDG, ALT, VS, IAS oder CRS: plus, minus, Sync oder Modus an/aus. Gedrückt halten = schnell weiterzählen.",
       "PropertyInspectorPath": "ui/pi.html",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "imgs/keys/value", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/keys/value",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.flightdeck.msfs.dial",
-      "Name": "Stream Deck MSFS 2024",
+      "Name": "Autopilot-Drehregler",
       "Icon": "imgs/list/dial",
       "Tooltip": "Stream Deck +: drehen = Wert, gedrückt drehen = große Schritte, drücken = Modus an/aus, antippen = Sync.",
       "PropertyInspectorPath": "ui/pi.html",
-      "Controllers": ["Encoder"],
+      "Controllers": [
+        "Encoder"
+      ],
       "Encoder": {
         "layout": "layouts/dial.json",
         "TriggerDescription": {
@@ -50,43 +73,126 @@
           "Touch": "Sync"
         }
       },
-      "States": [{ "Image": "imgs/keys/value", "ShowTitle": false }]
+      "States": [
+        {
+          "Image": "imgs/keys/value",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.flightdeck.msfs.gear",
-      "Name": "Stream Deck MSFS 2024",
+      "Name": "Fahrwerk",
       "Icon": "imgs/list/gear",
       "Tooltip": "Fahrwerk ein/aus (oder nur hoch / nur runter). Drei Lampen wie im Cockpit. Am Boden geschützt.",
       "PropertyInspectorPath": "ui/pi.html",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "imgs/keys/gear", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/keys/gear",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.flightdeck.msfs.flaps",
-      "Name": "Stream Deck MSFS 2024",
+      "Name": "Landeklappen",
       "Icon": "imgs/list/flaps",
       "Tooltip": "Klappen eine Stufe runter oder hoch, mit Anzeige der aktuellen Stufe.",
       "PropertyInspectorPath": "ui/pi.html",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "imgs/keys/flaps", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/keys/flaps",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.flightdeck.msfs.command",
-      "Name": "Stream Deck MSFS 2024",
+      "Name": "Befehl",
       "Icon": "imgs/list/command",
       "Tooltip": "Befehle: Tanken auf 100 % oder 50 %, Reparatur, Motor-Autostart, Pushback, Jetway, Tür, Höhenmesser, Pause, Sim-Zeit.",
       "PropertyInspectorPath": "ui/pi.html",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "imgs/keys/command", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/keys/command",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.flightdeck.msfs.trim",
+      "Name": "Trimmung",
+      "Icon": "imgs/list/trim",
+      "Tooltip": "Höhen-, Seiten- oder Querruder trimmen. Gedrückt halten = weiter trimmen. Am Stream Deck +: drehen = trimmen, drücken = Mitte.",
+      "PropertyInspectorPath": "ui/pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/dial.json",
+        "TriggerDescription": {
+          "Rotate": "Trimmen",
+          "Push": "Trimmung auf Mitte",
+          "Touch": "Trimmung auf Mitte"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/keys/trim",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "com.flightdeck.msfs.radio",
+      "Name": "Funk (COM/NAV)",
+      "Icon": "imgs/list/radio",
+      "Tooltip": "COM1, COM2, NAV1 oder NAV2: zeigt aktive und Standby-Frequenz, Drücken tauscht sie. Am Stream Deck +: drehen = Standby einstellen.",
+      "PropertyInspectorPath": "ui/pi.html",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/dial.json",
+        "TriggerDescription": {
+          "Rotate": "Standby-Frequenz (gedrückt: MHz)",
+          "Push": "Frequenzen tauschen",
+          "Touch": "Frequenzen tauschen"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/keys/radio",
+          "ShowTitle": false
+        }
+      ]
     },
     {
       "UUID": "com.flightdeck.msfs.info",
-      "Name": "Stream Deck MSFS 2024",
+      "Name": "Anzeige",
       "Icon": "imgs/list/info",
       "Tooltip": "Anzeige: Tank, Höhe, Höhe über Grund, Geschwindigkeit, Steigrate, Kurs, Wind, Temperatur, Uhrzeit, Sim-Zeit.",
       "PropertyInspectorPath": "ui/pi.html",
-      "Controllers": ["Keypad"],
-      "States": [{ "Image": "imgs/keys/info", "ShowTitle": false }]
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/keys/info",
+          "ShowTitle": false
+        }
+      ]
     }
   ]
 }

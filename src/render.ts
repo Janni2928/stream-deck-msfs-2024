@@ -148,7 +148,7 @@ export function infoKey(iconName: string, label: string, value: string, unit: st
 	return keyFrame(
 		header(iconName, label, connected ? SOFT : DIM) +
 			text(72, 86, size, connected ? value : "---", connected ? TEXT : DIM) +
-			(connected ? text(72, 120, 16, unit, color, "middle", 700) : noSim()),
+			(connected ? text(72, 120, Math.min(16, fit(unit, 16, 128)), unit, color, "middle", 700) : noSim()),
 		color,
 	);
 }
@@ -225,6 +225,55 @@ export function flapsKey(index: number, count: number, dir: "up" | "down", conne
 	);
 }
 
+/** Trimm-Taste: Wert + Balken mit Mittelmarke. */
+export function trimKey(label: string, pct: number, hint: string, connected: boolean): string {
+	const ORANGE = "#ff8a3d";
+	if (!connected) return keyFrame(header("trim", label, DIM) + noSim(), ORANGE);
+	const p = Math.max(-100, Math.min(100, pct));
+	const x = 72 + p * 0.5;
+	const val = `${Math.round(p) > 0 ? "+" : ""}${Math.round(p)} %`;
+	return keyFrame(
+		header("trim", label, SOFT) +
+			text(72, 70, 28, val, TEXT) +
+			`<rect x="22" y="81" width="100" height="8" rx="4" fill="${OFF_BAR}"/>` +
+			`<rect x="${Math.min(72, x)}" y="81" width="${Math.abs(x - 72)}" height="8" rx="4" fill="${AMBER}"/>` +
+			`<rect x="71" y="77" width="2" height="16" rx="1" fill="${SOFT}" fill-opacity=".7"/>` +
+			`<circle cx="${x}" cy="85" r="6" fill="${TEXT}"/>` +
+			chip(hint, AMBER, 104),
+		ORANGE,
+	);
+}
+
+/** Funk-Taste: aktive Frequenz groß, Standby unten. */
+export function radioKey(label: string, active: string, standby: string, connected: boolean): string {
+	const BLUE = "#3fc8ff";
+	if (!connected) return keyFrame(header("radio", label, DIM) + noSim(), BLUE);
+	return keyFrame(
+		header("radio", label, SOFT) +
+			text(72, 76, fit(active, 32, 132), active, TEXT) +
+			text(72, 98, 13, "⇅ STANDBY", DIM, "middle", 700) +
+			chip(standby, BLUE, 106),
+		BLUE,
+	);
+}
+
+/** Touch-Strip-Bild für Funk am Stream Deck +. */
+export function radioCanvas(label: string, active: string, standby: string, connected: boolean): string {
+	const BLUE = "#3fc8ff";
+	const size = fit(active, 40, 186);
+	return toDataUri(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">` +
+			defs(BLUE) +
+			`<rect width="200" height="100" fill="url(#bg)"/>` +
+			icon("radio", 10, 8, 22, connected ? SOFT : DIM, 2.2, 0.25) +
+			text(38, 26, 19, label, connected ? TEXT : DIM, "start") +
+			(connected
+				? text(192, 26, 15, `⇄ ${standby}`, BLUE, "end", 700) + text(100, 70 + size * 0.22, size, active, TEXT)
+				: text(100, 76, 22, "KEIN SIM", RED)) +
+			`</svg>`,
+	);
+}
+
 /** Touch-Strip-Bild für Stream Deck + (200x100). */
 export function dialCanvas(
 	iconName: string,
@@ -235,7 +284,7 @@ export function dialCanvas(
 	connected: boolean,
 ): string {
 	const size = fit(value, 42, 186);
-	const pillW = activeLabel.length * 11 + 18;
+	const pillW = activeLabel ? activeLabel.length * 11 + 18 : 0;
 	return toDataUri(
 		`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">` +
 			defs(GREEN) +
@@ -243,11 +292,13 @@ export function dialCanvas(
 			icon(iconName, 10, 8, 22, connected ? (active ? GREEN : SOFT) : DIM, 2.2, 0.25) +
 			text(38, 26, 19, label, connected ? TEXT : DIM, "start") +
 			(connected
-				? (active
-						? `<rect x="${192 - pillW}" y="8" width="${pillW}" height="22" rx="11" fill="${GREEN}" opacity=".5" filter="url(#glow)"/>` +
-							`<rect x="${192 - pillW}" y="8" width="${pillW}" height="22" rx="11" fill="url(#lamp)"/>`
-						: `<rect x="${192 - pillW}" y="8" width="${pillW}" height="22" rx="11" fill="${OFF_BAR}"/>`) +
-					text(192 - pillW / 2, 24, 14, activeLabel, active ? "#0b2a17" : DIM) +
+				? (!activeLabel
+						? ""
+						: (active
+								? `<rect x="${192 - pillW}" y="8" width="${pillW}" height="22" rx="11" fill="${GREEN}" opacity=".5" filter="url(#glow)"/>` +
+									`<rect x="${192 - pillW}" y="8" width="${pillW}" height="22" rx="11" fill="url(#lamp)"/>`
+								: `<rect x="${192 - pillW}" y="8" width="${pillW}" height="22" rx="11" fill="${OFF_BAR}"/>`) +
+							text(192 - pillW / 2, 24, 14, activeLabel, active ? "#0b2a17" : DIM)) +
 					text(100, 70 + size * 0.22, size, value, TEXT)
 				: text(100, 76, 22, "KEIN SIM", RED)) +
 			`</svg>`,
@@ -286,6 +337,10 @@ export function staticImages(): Record<string, string> {
 		"imgs/list/flaps.svg": list("flaps"),
 		"imgs/list/command.svg": list("fuel"),
 		"imgs/list/info.svg": list("info"),
+		"imgs/list/trim.svg": list("trim"),
+		"imgs/list/radio.svg": list("radio"),
+		"imgs/keys/trim.svg": fromUri(trimKey("TRIM", 12, "▲ NASE HOCH", true)),
+		"imgs/keys/radio.svg": fromUri(radioKey("COM1", "122.800", "121.500", true)),
 		"imgs/keys/toggle.svg": fromUri(toggleKey("ap", "AP", false, true)),
 		"imgs/keys/value.svg": fromUri(valueKey("hdg", "HDG", "270°", "HDG AUS", "off", false, true)),
 		"imgs/keys/gear.svg": fromUri(gearKey(true, 100, true, "", true)),

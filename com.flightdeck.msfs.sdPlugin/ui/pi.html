@@ -33,10 +33,12 @@
 					<option value="yd">YD – Yaw Damper</option>
 					<option value="lvl">LVL – Flügel gerade</option>
 					<option value="at">A/T – Autothrottle</option>
+					<option value="gpsnav">GPS/NAV – GPS steuert NAV1</option>
 				</optgroup>
 				<optgroup label="Flugzeug">
 					<option value="park">Parkbremse</option>
 					<option value="spoilers">Spoiler scharf</option>
+					<option value="smoke">Rauch (Kunstflug)</option>
 				</optgroup>
 				<optgroup label="Elektrik &amp; Systeme">
 					<option value="battery">Batterie</option>
@@ -45,6 +47,7 @@
 					<option value="fuelpump">Treibstoffpumpe</option>
 					<option value="pitot">Pitot-Heizung</option>
 					<option value="antiice">Enteisung (Anti-Ice)</option>
+					<option value="deice">Flügel-Enteisung (De-Ice)</option>
 				</optgroup>
 				<optgroup label="Kabine">
 					<option value="seatbelt">Anschnallzeichen</option>
@@ -82,7 +85,14 @@
 				<optgroup label="Flugzeug">
 					<option value="engine">Motor Autostart / aus</option>
 					<option value="pushback">Pushback an/aus</option>
+					<option value="cut">Gas auf Leerlauf</option>
+					<option value="full">Vollgas</option>
+					<option value="spoiler">Spoiler aus-/einfahren</option>
+					<option value="apoff">Autopilot trennen</option>
+				</optgroup>
+				<optgroup label="Höhenmesser">
 					<option value="baro">Höhenmesser einstellen (B)</option>
+					<option value="std">Standarddruck 1013 hPa (STD)</option>
 				</optgroup>
 				<optgroup label="Boden &amp; Kabine">
 					<option value="jetway">Jetway an/ab</option>
@@ -92,6 +102,7 @@
 					<option value="pause">Pause / Weiter</option>
 					<option value="rateup">Sim-Zeit schneller</option>
 					<option value="ratedown">Sim-Zeit langsamer</option>
+					<option value="slew">Slew-Modus (Flugzeug verschieben)</option>
 				</optgroup>
 			</select>
 		</div>
@@ -105,22 +116,41 @@
 	<div data-for="info" class="hide">
 		<div class="row"><label for="show">Anzeige</label>
 			<select id="show" data-key="show" data-default="fuel">
-				<option value="fuel">Tank in %</option>
-				<option value="fuelgal">Tank in Gallonen</option>
-				<option value="fuelkg">Tank in kg</option>
-				<option value="altitude">Höhe (ft)</option>
-				<option value="agl">Höhe über Grund (ft)</option>
-				<option value="ias">Geschwindigkeit IAS (kt)</option>
-				<option value="gs">Geschwindigkeit über Grund (kt)</option>
-				<option value="vsact">Steigrate (ft/min)</option>
-				<option value="heading">Kurs</option>
-				<option value="wind">Wind</option>
-				<option value="oat">Außentemperatur</option>
-				<option value="time">Uhrzeit (Ortszeit)</option>
-				<option value="simrate">Sim-Geschwindigkeit</option>
+				<optgroup label="Flug">
+					<option value="landing">Landerate (wie weich gelandet?)</option>
+					<option value="flighttime">Flugzeit seit dem Start</option>
+					<option value="wpdist">Entfernung zum nächsten Wegpunkt</option>
+					<option value="ete">Restflugzeit bis zum Ziel</option>
+				</optgroup>
+				<optgroup label="Höhe &amp; Geschwindigkeit">
+					<option value="altitude">Höhe (ft)</option>
+					<option value="agl">Höhe über Grund (ft)</option>
+					<option value="vsact">Steigrate (ft/min)</option>
+					<option value="ias">Geschwindigkeit IAS (kt)</option>
+					<option value="tas">Wahre Geschwindigkeit TAS (kt)</option>
+					<option value="gs">Geschwindigkeit über Grund (kt)</option>
+					<option value="mach">Mach-Zahl</option>
+					<option value="gforce">G-Kraft</option>
+					<option value="heading">Kurs</option>
+				</optgroup>
+				<optgroup label="Triebwerk &amp; Treibstoff">
+					<option value="fuel">Tank in %</option>
+					<option value="fuelgal">Tank in Gallonen</option>
+					<option value="fuelkg">Tank in kg</option>
+					<option value="throttle">Gashebel (%)</option>
+					<option value="rpm">Drehzahl (RPM)</option>
+					<option value="n1">N1 (Jet, %)</option>
+				</optgroup>
+				<optgroup label="Umgebung &amp; Sim">
+					<option value="wind">Wind</option>
+					<option value="oat">Außentemperatur</option>
+					<option value="qnh">Luftdruck QNH (hPa)</option>
+					<option value="time">Uhrzeit (Ortszeit)</option>
+					<option value="simrate">Sim-Geschwindigkeit</option>
+				</optgroup>
 			</select>
 		</div>
-		<p class="hint">Zeigt den Wert live aus dem Flugzeug an. Die Taste selbst macht nichts.</p>
+		<p class="hint">Zeigt den Wert live aus dem Flugzeug an. Die Taste selbst macht nichts.<br>Landerate: grün = weich (bis 250 ft/min), gelb = ok, rot = hart (über 450 ft/min).</p>
 	</div>
 
 	<!-- Wert-Taste + Drehregler -->
@@ -132,6 +162,7 @@
 				<option value="vs">VS – Steigrate</option>
 				<option value="spd">IAS – Geschwindigkeit</option>
 				<option value="crs">CRS – Kurs NAV1</option>
+				<option value="qnh">QNH – Höhenmesser (hPa)</option>
 			</select>
 		</div>
 	</div>
@@ -157,10 +188,10 @@
 				<option value="sync">Sync (Antippen = Modus an/aus)</option>
 			</select>
 		</div>
-		<p class="hint">Gedrückt drehen = große Schritte (HDG 10°, ALT 1000 ft, VS 500 ft/min).</p>
+		<p class="hint">Gedrückt drehen = große Schritte (HDG 10°, ALT 1000 ft, VS 500 ft/min, QNH 10 hPa).</p>
 	</div>
 	<div data-for="value" class="hide">
-		<p class="hint">Standard-Schritte: HDG/CRS 1°, ALT 100 ft, VS 100 ft/min, IAS 1 kt. Plus/Minus gedrückt halten zählt schnell weiter.<br>Sync: HDG/CRS → aktueller Kurs, ALT → aktuelle Höhe, VS → 0, IAS → aktuelle Geschwindigkeit.</p>
+		<p class="hint">Standard-Schritte: HDG/CRS 1°, ALT 100 ft, VS 100 ft/min, IAS 1 kt. Plus/Minus gedrückt halten zählt schnell weiter.<br>Sync: HDG/CRS → aktueller Kurs, ALT → aktuelle Höhe, VS → 0, IAS → aktuelle Geschwindigkeit, QNH → 1013.<br>Bei QNH stellt „Modus“ den Luftdruck automatisch ein (wie die B-Taste).</p>
 	</div>
 
 	<!-- Fahrwerk -->
@@ -186,6 +217,38 @@
 				<option value="up">Eine Stufe hoch (einfahren)</option>
 			</select>
 		</div>
+	</div>
+
+	<!-- Trimmung -->
+	<div data-for="trim" class="hide">
+		<div class="row"><label for="axis">Ruder</label>
+			<select id="axis" data-key="axis" data-default="elev">
+				<option value="elev">Höhenruder (Nase hoch/runter)</option>
+				<option value="rudder">Seitenruder</option>
+				<option value="aileron">Querruder</option>
+			</select>
+		</div>
+		<div class="row"><label for="tdir">Taste macht</label>
+			<select id="tdir" data-key="dir" data-default="plus">
+				<option value="plus">Nase hoch / nach rechts</option>
+				<option value="minus">Nase runter / nach links</option>
+				<option value="center">Auf Mitte stellen</option>
+			</select>
+		</div>
+		<p class="hint">Gedrückt halten = weiter trimmen. Am Stream Deck +: drehen = trimmen (gedrückt drehen = schneller), drücken oder antippen = Mitte.</p>
+	</div>
+
+	<!-- Funk -->
+	<div data-for="radio" class="hide">
+		<div class="row"><label for="radio">Funkgerät</label>
+			<select id="radio" data-key="radio" data-default="com1">
+				<option value="com1">COM1</option>
+				<option value="com2">COM2</option>
+				<option value="nav1">NAV1</option>
+				<option value="nav2">NAV2</option>
+			</select>
+		</div>
+		<p class="hint">Groß = aktive Frequenz, unten = Standby. Drücken tauscht beide.<br>Am Stream Deck +: drehen = Standby-Nachkommastellen, gedrückt drehen = ganze MHz, drücken = tauschen.</p>
 	</div>
 
 <script>

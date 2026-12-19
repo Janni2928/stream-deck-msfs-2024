@@ -1,6 +1,6 @@
 # Stream Deck MSFS 2024
 
-Steuere Autopilot, Fahrwerk, Landeklappen und Lichter im **Microsoft Flight Simulator 2024** direkt vom Stream Deck – mit **Live-Anzeige** auf jeder Taste (z. B. leuchtet „AP“ grün, wenn der Autopilot an ist, und die HDG-Taste zeigt den eingestellten Kurs).
+Steuere Autopilot, Fahrwerk, Landeklappen, Lichter, Trimmung und Funk im **Microsoft Flight Simulator 2024** direkt vom Stream Deck – mit **Live-Anzeige** auf jeder Taste (z. B. leuchtet „AP“ grün, wenn der Autopilot an ist, und die HDG-Taste zeigt den eingestellten Kurs).
 
 Das Plugin verbindet sich über **SimConnect** mit dem Simulator. Es muss nichts extra installiert werden – sobald MSFS läuft, verbindet es sich automatisch (und nach einem Sim-Neustart auch wieder).
 
@@ -26,13 +26,15 @@ Danach findest du rechts in der Stream-Deck-App die Kategorie **„Stream Deck M
 
 | Aktion | Was sie macht | Anzeige |
 |---|---|---|
-| **Schalter** | Autopilot (AP, FD, HDG, NAV, APR, REV, ALT, VS, FLC, SPD, YD, LVL, A/T), Parkbremse, Spoiler, Batterie, Generator, Avionik, Treibstoffpumpe, Pitot-Heizung, Enteisung, Anschnall-/Nichtraucherzeichen und 10 Lichter | Leuchtbalken in der Farbe des Bereichs = an |
-| **Befehl** | **Tanken auf 100 %** oder 50 %, Reparieren, Motor-Autostart/aus, Pushback, Jetway, Tür, Höhenmesser (B), Pause, Sim-Zeit schneller/langsamer | Tankfüllung, Sim-Zeit oder Zustand |
-| **Anzeige** | Tank (%, gal, kg), Höhe, Höhe über Grund, IAS, Geschwindigkeit über Grund, Steigrate, Kurs, Wind, Temperatur, Uhrzeit, Sim-Zeit | Live-Wert |
-| **Autopilot-Wert** | HDG, ALT, VS, IAS oder CRS: **Plus**, **Minus**, **Sync** oder **Anzeigen + Modus an/aus**. Plus/Minus gedrückt halten = schnell weiterzählen | Aktueller Wert groß, Modus grün wenn aktiv |
+| **Schalter** | Autopilot (AP, FD, HDG, NAV, APR, REV, ALT, VS, FLC, SPD, YD, LVL, A/T, GPS/NAV), Parkbremse, Spoiler, Rauch, Batterie, Generator, Avionik, Treibstoffpumpe, Pitot-Heizung, Enteisung, Flügel-Enteisung, Anschnall-/Nichtraucherzeichen und 10 Lichter | Leuchtbalken in der Farbe des Bereichs = an |
+| **Befehl** | **Tanken auf 100 %** oder 50 %, Reparieren, Motor-Autostart/aus, Pushback, Leerlauf, Vollgas, Spoiler aus/ein, Autopilot trennen, Jetway, Tür, Höhenmesser (B) und STD 1013, Pause, Sim-Zeit schneller/langsamer, Slew-Modus | Tankfüllung, Sim-Zeit oder Zustand |
+| **Anzeige** | **Landerate** (mit Bewertung butterweich … hart), **Flugzeit**, Entfernung zum Wegpunkt, Restflugzeit, Tank (%, gal, kg), Höhe, Höhe über Grund, IAS, TAS, Mach, G-Kraft, Geschwindigkeit über Grund, Steigrate, Kurs, Gashebel, RPM, N1, Wind, Temperatur, QNH, Uhrzeit, Sim-Zeit | Live-Wert |
+| **Autopilot-Wert** | HDG, ALT, VS, IAS, CRS oder QNH (Höhenmesser): **Plus**, **Minus**, **Sync** oder **Anzeigen + Modus an/aus**. Plus/Minus gedrückt halten = schnell weiterzählen | Aktueller Wert groß, Modus grün wenn aktiv |
 | **Autopilot-Drehregler** (Stream Deck +) | Drehen = Wert, gedrückt drehen = große Schritte, drücken = Modus an/aus, antippen = Sync | Wert + Modus-Lampe im Touch-Strip |
 | **Fahrwerk** | Umschalten, nur hoch oder nur runter. **Bodenschutz**: am Boden wird nicht eingefahren | 3 Lampen: grün = unten, rot = fährt, grau = oben |
 | **Landeklappen** | Eine Stufe runter oder hoch | Aktuelle Stufe, z. B. „2/4“ |
+| **Trimmung** | Höhen-, Seiten- oder Querruder: Plus, Minus oder Mitte. Gedrückt halten = weiter trimmen. Auch als Drehregler (Stream Deck +) | Trimmwert in % mit Balken |
+| **Funk (COM/NAV)** | COM1, COM2, NAV1, NAV2: Drücken tauscht aktive und Standby-Frequenz. Am Drehregler: Standby einstellen (gedrückt drehen = ganze MHz) | Aktive Frequenz groß, Standby darunter |
 
 Was eine Taste tut, stellst du unten im Stream-Deck-Fenster ein, wenn du die Taste anklickst.
 
@@ -50,6 +52,7 @@ Was eine Taste tut, stellst du unten im Stream-Deck-Fenster ein, wenn du die Tas
 - ALT → aktuelle Höhe (auf 100 ft gerundet)
 - VS → 0 ft/min
 - IAS → aktuelle Geschwindigkeit
+- QNH → 1013 hPa
 
 ## Gut zu wissen
 

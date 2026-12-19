@@ -13,8 +13,8 @@ import {
 	type WillDisappearEvent,
 } from "@elgato/streamdeck";
 import { sim } from "./sim";
-import { COLORS, COMMANDS, INFOS, TOGGLES, VALUES, stepValue, type ValueDef } from "./functions";
-import { commandKey, dialCanvas, flapsKey, gearKey, infoKey, toggleKey, valueKey } from "./render";
+import { COLORS, COMMANDS, INFOS, RADIOS, TOGGLES, TRIMS, VALUES, freq, stepValue, type ValueDef } from "./functions";
+import { commandKey, dialCanvas, flapsKey, gearKey, infoKey, radioCanvas, radioKey, toggleKey, trimKey, valueKey } from "./render";
 
 const UUID = "com.flightdeck.msfs";
 
@@ -39,6 +39,11 @@ abstract class SimAction<S extends Settings> extends SingletonAction<S> {
 
 	/** Liefert das Bild (data-URI) für die gegebenen Einstellungen. */
 	protected abstract image(settings: S): string;
+
+	/** Bild für den Touch-Strip (Stream Deck +); ohne eigenes Bild = wie die Taste. */
+	protected dialImage(settings: S): string {
+		return this.image(settings);
+	}
 
 	override onWillAppear(ev: WillAppearEvent<S>): void {
 		this.settingsById.set(ev.action.id, ev.payload.settings ?? ({} as S));
@@ -65,7 +70,7 @@ abstract class SimAction<S extends Settings> extends SingletonAction<S> {
 	}
 
 	protected draw(action: AnyAction<S>): void {
-		const img = this.image(this.settingsOf(action.id));
+		const img = action.isDial() ? this.dialImage(this.settingsOf(action.id)) : this.image(this.settingsOf(action.id));
 		if (this.#lastImage.get(action.id) === img) return;
 		this.#lastImage.set(action.id, img);
 		if (action.isKey()) void action.setImage(img);
@@ -146,7 +151,9 @@ export class InfoAction extends SimAction<InfoSettings> {
 	protected image(s: InfoSettings): string {
 		const key = s.show && INFOS[s.show] ? s.show : "fuel";
 		const def = INFOS[key];
-		return infoKey(def.icon ?? key, def.label, def.value(sim.state), def.unit, COLORS.info, sim.connected);
+		const st = sim.state;
+		const unit = typeof def.unit === "function" ? def.unit(st) : def.unit;
+		return infoKey(def.icon ?? key, def.label, def.value(st), unit, def.tone?.(st) ?? COLORS.info, sim.connected);
 	}
 }
 
@@ -165,15 +172,18 @@ function stepOf(def: ValueDef, raw: unknown): number {
 	return Number.isFinite(n) && n > 0 ? n : def.step;
 }
 
+const holdOn = (def: ValueDef): boolean => (def.holdKey ? sim.state[def.holdKey] > 0.5 : false);
+const eventValue = (def: ValueDef, v: number): number => (def.eventValue ? def.eventValue(v) : v);
+
 function applyDelta(def: ValueDef, delta: number, step: number): void {
 	const v = stepValue(def, sim.state[def.key], delta, step);
-	sim.send(def.setEvent, v);
+	sim.send(def.setEvent, eventValue(def, v));
 	sim.setLocal(def.key, v);
 }
 
 function applySync(def: ValueDef): void {
 	const v = def.wrap ? ((Math.round(def.sync(sim.state)) % 360) + 360) % 360 : def.sync(sim.state);
-	sim.send(def.setEvent, v);
+	sim.send(def.setEvent, eventValue(def, v));
 	sim.setLocal(def.key, v);
 }
 
@@ -185,12 +195,20 @@ export class ValueAction extends SimAction<ValueSettings> {
 	protected image(s: ValueSettings): string {
 		const def = valueDef(s.target);
 		const step = stepOf(def, s.step);
-		const holdOn = sim.state[def.holdKey] > 0.5;
+		const on = holdOn(def);
 		const mode = s.mode ?? "hold";
 		const hint =
-			mode === "inc" ? `▲ +${step}` : mode === "dec" ? `▼ −${step}` : mode === "sync" ? "SYNC" : `${def.holdLabel} ${holdOn ? "AN" : "AUS"}`;
-		const hintColor = mode === "hold" ? (holdOn ? "on" : "off") : "amber";
-		return valueKey(def.icon, def.label, def.format(sim.state[def.key]), hint, hintColor, holdOn, sim.connected);
+			mode === "inc"
+				? `▲ +${step}`
+				: mode === "dec"
+					? `▼ −${step}`
+					: mode === "sync"
+						? "SYNC"
+						: def.holdKey
+							? `${def.holdLabel} ${on ? "AN" : "AUS"}`
+							: def.holdLabel;
+		const hintColor = mode === "hold" && def.holdKey ? (on ? "on" : "off") : "amber";
+		return valueKey(def.icon, def.label, def.format(sim.state[def.key]), hint, hintColor, on, sim.connected);
 	}
 
 	override onKeyDown(ev: KeyDownEvent<ValueSettings>): void {
@@ -254,8 +272,7 @@ export class DialValueAction extends SimAction<DialSettings> {
 
 	protected image(s: DialSettings): string {
 		const def = valueDef(s.target);
-		const holdOn = sim.state[def.holdKey] > 0.5;
-		return dialCanvas(def.icon, def.label, def.format(sim.state[def.key]), holdOn, def.holdLabel, sim.connected);
+		return dialCanvas(def.icon, def.label, def.format(sim.state[def.key]), holdOn(def), def.holdLabel, sim.connected);
 	}
 
 	override onDialRotate(ev: DialRotateEvent<DialSettings>): void {
@@ -330,5 +347,131 @@ export class FlapsAction extends SimAction<FlapsSettings> {
 	override onKeyDown(ev: KeyDownEvent<FlapsSettings>): void {
 		if (!needSim(ev.action)) return;
 		sim.send((ev.payload.settings.dir ?? "down") === "down" ? "FLAPS_INCR" : "FLAPS_DECR");
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Trimmung: Taste (gedrückt halten = weiter) und Drehregler
+// ---------------------------------------------------------------------------
+
+type TrimSettings = { axis?: string; dir?: "plus" | "minus" | "center" };
+
+const trimOf = (axis?: string) => TRIMS[axis ?? "elev"] ?? TRIMS.elev;
+
+export class TrimAction extends SimAction<TrimSettings> {
+	override readonly manifestId = `${UUID}.trim`;
+	readonly #repeat = new Map<string, NodeJS.Timeout>();
+
+	protected image(s: TrimSettings): string {
+		const def = trimOf(s.axis);
+		const dir = s.dir ?? "plus";
+		const hint = dir === "center" ? "● MITTE" : dir === "plus" ? def.plusLabel : def.minusLabel;
+		return trimKey(def.label, sim.state[def.key], hint, sim.connected);
+	}
+
+	protected override dialImage(s: TrimSettings): string {
+		const def = trimOf(s.axis);
+		const p = Math.round(sim.state[def.key]);
+		return dialCanvas("trim", def.label, `${p > 0 ? "+" : ""}${p} %`, false, "", sim.connected);
+	}
+
+	override onKeyDown(ev: KeyDownEvent<TrimSettings>): void {
+		if (!needSim(ev.action)) return;
+		const def = trimOf(ev.payload.settings.axis);
+		const dir = ev.payload.settings.dir ?? "plus";
+		if (dir === "center") {
+			sim.send(def.setEvent, 0);
+			return;
+		}
+		const event = dir === "plus" ? def.plus : def.minus;
+		sim.send(event);
+		this.#stop(ev.action.id);
+		const id = ev.action.id;
+		const t = setTimeout(() => this.#repeat.set(id, setInterval(() => sim.send(event), 70)), 350);
+		this.#repeat.set(id, t);
+	}
+
+	override onKeyUp(ev: KeyUpEvent<TrimSettings>): void {
+		this.#stop(ev.action.id);
+	}
+
+	override onDialRotate(ev: DialRotateEvent<TrimSettings>): void {
+		if (!sim.connected) return;
+		const def = trimOf(ev.payload.settings.axis);
+		const n = Math.min(20, Math.abs(ev.payload.ticks) * (ev.payload.pressed ? 5 : 1));
+		for (let i = 0; i < n; i++) sim.send(ev.payload.ticks > 0 ? def.plus : def.minus);
+	}
+
+	override onDialDown(ev: DialDownEvent<TrimSettings>): void {
+		if (!needSim(ev.action)) return;
+		sim.send(trimOf(ev.payload.settings.axis).setEvent, 0);
+	}
+
+	override onTouchTap(ev: TouchTapEvent<TrimSettings>): void {
+		if (!needSim(ev.action)) return;
+		sim.send(trimOf(ev.payload.settings.axis).setEvent, 0);
+	}
+
+	override onWillDisappear(ev: WillDisappearEvent<TrimSettings>): void {
+		this.#stop(ev.action.id);
+		super.onWillDisappear(ev);
+	}
+
+	#stop(id: string): void {
+		const t = this.#repeat.get(id);
+		if (t) {
+			clearTimeout(t);
+			clearInterval(t);
+			this.#repeat.delete(id);
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Funk: COM1/COM2/NAV1/NAV2 – Taste tauscht, Drehregler stellt Standby ein
+// ---------------------------------------------------------------------------
+
+type RadioSettings = { radio?: string };
+
+const radioOf = (r?: string) => RADIOS[r ?? "com1"] ?? RADIOS.com1;
+
+export class RadioAction extends SimAction<RadioSettings> {
+	override readonly manifestId = `${UUID}.radio`;
+
+	protected image(s: RadioSettings): string {
+		const def = radioOf(s.radio);
+		return radioKey(def.label, freq(sim.state[def.active], def.digits), freq(sim.state[def.standby], def.digits), sim.connected);
+	}
+
+	protected override dialImage(s: RadioSettings): string {
+		const def = radioOf(s.radio);
+		return radioCanvas(def.label, freq(sim.state[def.active], def.digits), freq(sim.state[def.standby], def.digits), sim.connected);
+	}
+
+	#swap(action: { showAlert(): Promise<void> }, s: RadioSettings): void {
+		if (!needSim(action)) return;
+		sim.send(radioOf(s.radio).swap);
+	}
+
+	override onKeyDown(ev: KeyDownEvent<RadioSettings>): void {
+		this.#swap(ev.action, ev.payload.settings);
+	}
+
+	override onDialDown(ev: DialDownEvent<RadioSettings>): void {
+		this.#swap(ev.action, ev.payload.settings);
+	}
+
+	override onTouchTap(ev: TouchTapEvent<RadioSettings>): void {
+		this.#swap(ev.action, ev.payload.settings);
+	}
+
+	override onDialRotate(ev: DialRotateEvent<RadioSettings>): void {
+		if (!sim.connected) return;
+		const def = radioOf(ev.payload.settings.radio);
+		const up = ev.payload.ticks > 0;
+		// gedrückt drehen = ganze MHz, sonst Nachkommastellen
+		const event = ev.payload.pressed ? (up ? def.wholeInc : def.wholeDec) : up ? def.fractInc : def.fractDec;
+		const n = Math.min(20, Math.abs(ev.payload.ticks));
+		for (let i = 0; i < n; i++) sim.send(event);
 	}
 }

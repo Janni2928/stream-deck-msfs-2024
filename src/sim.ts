@@ -108,9 +108,39 @@ const VARS = [
 	["oat", "AMBIENT TEMPERATURE", "Celsius"],
 	["localTime", "LOCAL TIME", "Seconds"],
 	["simRate", "SIMULATION RATE", "Number"],
+	["tas", "AIRSPEED TRUE", "Knots"],
+	["mach", "AIRSPEED MACH", "Mach"],
+	["gforce", "G FORCE", "GForce"],
+	["throttle", "GENERAL ENG THROTTLE LEVER POSITION:1", "Percent"],
+	["rpm", "GENERAL ENG RPM:1", "Rpm"],
+	["n1", "TURB ENG N1:1", "Percent"],
+	["qnh", "KOHLSMAN SETTING MB:1", "Millibars"],
+	["wpDist", "GPS WP DISTANCE", "Nautical miles"],
+	["ete", "GPS ETE", "Seconds"],
+	// Trimmung
+	["elevTrim", "ELEVATOR TRIM PCT", "Percent"],
+	["rudderTrim", "RUDDER TRIM PCT", "Percent"],
+	["aileronTrim", "AILERON TRIM PCT", "Percent"],
+	// Funk
+	["com1Act", "COM ACTIVE FREQUENCY:1", "MHz"],
+	["com1Stby", "COM STANDBY FREQUENCY:1", "MHz"],
+	["com2Act", "COM ACTIVE FREQUENCY:2", "MHz"],
+	["com2Stby", "COM STANDBY FREQUENCY:2", "MHz"],
+	["nav1Act", "NAV ACTIVE FREQUENCY:1", "MHz"],
+	["nav1Stby", "NAV STANDBY FREQUENCY:1", "MHz"],
+	["nav2Act", "NAV ACTIVE FREQUENCY:2", "MHz"],
+	["nav2Stby", "NAV STANDBY FREQUENCY:2", "MHz"],
+	// Weitere Schalter
+	["gpsNav", "GPS DRIVES NAV1", "Bool"],
+	["smoke", "SMOKE ENABLE", "Bool"],
+	["structDeice", "STRUCTURAL DEICE SWITCH", "Bool"],
+	["slew", "IS SLEW ACTIVE", "Bool"],
+	["spoilerPos", "SPOILERS HANDLE POSITION", "Percent"],
 ] as const;
 
-export type SimKey = (typeof VARS)[number][0] | "paused";
+/** Werte, die das Plugin selbst ausrechnet (Start, Landung). */
+type DerivedKey = "paused" | "takeoffAt" | "landedAt" | "landingRate";
+export type SimKey = (typeof VARS)[number][0] | DerivedKey;
 export type SimState = Record<SimKey, number>;
 
 /** Definitions-/Abfrage-IDs: 1..N = Lesen, 1000+ = Tanks schreiben. */
@@ -120,7 +150,14 @@ const RETRY_MS = 5000;
 
 class Sim extends EventEmitter {
 	/** Aktuelle Werte aus dem Sim (0, solange nicht verbunden). */
-	readonly state = Object.fromEntries([...VARS.map(([k]) => [k, 0]), ["paused", 0]]) as SimState;
+	readonly state = Object.fromEntries([
+		...VARS.map(([k]) => [k, 0]),
+		...(["paused", "takeoffAt", "landedAt", "landingRate"] as const).map((k) => [k, 0]),
+	]) as SimState;
+	/** Letzte Steigrate in der Luft – daraus wird die Landerate. */
+	#lastAirVs = 0;
+	/** Erst nach dem ersten Bodenwert wissen wir, ob wir stehen oder fliegen. */
+	#groundKnown = false;
 	connected = false;
 	/** Name des Simulators, z. B. "SunRise" für MSFS 2024. */
 	simName = "";
@@ -171,7 +208,10 @@ class Sim extends EventEmitter {
 			handle.on("simObjectData", (recv) => {
 				const entry = VARS[recv.requestID - 1];
 				if (!entry) return;
-				this.state[entry[0]] = recv.data.readFloat64();
+				const value = recv.data.readFloat64();
+				if (entry[0] === "onGround") this.#groundChanged(value > 0.5);
+				this.state[entry[0]] = value;
+				if (entry[0] === "vsActual" && this.state.onGround < 0.5) this.#lastAirVs = value;
 				this.#scheduleEmit();
 			});
 			handle.on("event", (ev) => {
@@ -195,6 +235,22 @@ class Sim extends EventEmitter {
 		}
 	}
 
+	/** Start und Landung erkennen: Flugzeit und Landerate (ft/min beim Aufsetzen). */
+	#groundChanged(nowOnGround: boolean): void {
+		const wasOnGround = this.state.onGround > 0.5;
+		const known = this.#groundKnown;
+		this.#groundKnown = true;
+		if (!known || wasOnGround === nowOnGround) return;
+		if (!nowOnGround) {
+			this.state.takeoffAt = Date.now();
+			this.state.landedAt = 0;
+		} else if (this.state.takeoffAt > 0) {
+			this.state.landedAt = Date.now();
+			this.state.landingRate = this.#lastAirVs;
+			log.info(`Gelandet mit ${Math.round(this.#lastAirVs)} ft/min`);
+		}
+	}
+
 	/** Viele Werte ändern sich gleichzeitig: nur einmal pro ~50 ms neu zeichnen. */
 	#scheduleEmit(): void {
 		if (this.#emitPending) return;
@@ -215,6 +271,7 @@ class Sim extends EventEmitter {
 			/* egal */
 		}
 		this.#handle = null;
+		this.#groundKnown = false;
 		this.emit("connection", false);
 		this.#scheduleRetry();
 	}
