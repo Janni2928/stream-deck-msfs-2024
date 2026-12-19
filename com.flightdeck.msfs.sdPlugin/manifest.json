@@ -2,9 +2,9 @@
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "UUID": "com.flightdeck.msfs",
   "Name": "Stream Deck MSFS 2024",
-  "Version": "1.2.0.0",
+  "Version": "1.3.0.0",
   "Author": "Janni2928",
-  "Description": "Autopilot, Fahrwerk, Klappen und Lichter im Microsoft Flight Simulator 2024 – mit Live-Anzeige auf jeder Taste und Drehregler-Support.",
+  "Description": "Stream Deck MSFS 2024",
   "Category": "Stream Deck MSFS 2024",
   "CategoryIcon": "imgs/category",
   "Icon": "imgs/plugin",
@@ -19,7 +19,7 @@
   "Actions": [
     {
       "UUID": "com.flightdeck.msfs.toggle",
-      "Name": "Autopilot-Schalter",
+      "Name": "Stream Deck MSFS 2024",
       "Icon": "imgs/list/toggle",
       "Tooltip": "AP, FD, HDG, NAV, APR, ALT, VS, FLC, YD, A/T … oder Lichter und Parkbremse. Zeigt live, ob es an ist.",
       "PropertyInspectorPath": "ui/pi.html",
@@ -28,7 +28,7 @@
     },
     {
       "UUID": "com.flightdeck.msfs.value",
-      "Name": "Autopilot-Wert",
+      "Name": "Stream Deck MSFS 2024",
       "Icon": "imgs/list/value",
       "Tooltip": "HDG, ALT, VS, IAS oder CRS: plus, minus, Sync oder Modus an/aus. Gedrückt halten = schnell weiterzählen.",
       "PropertyInspectorPath": "ui/pi.html",
@@ -37,7 +37,7 @@
     },
     {
       "UUID": "com.flightdeck.msfs.dial",
-      "Name": "Autopilot-Drehregler",
+      "Name": "Stream Deck MSFS 2024",
       "Icon": "imgs/list/dial",
       "Tooltip": "Stream Deck +: drehen = Wert, gedrückt drehen = große Schritte, drücken = Modus an/aus, antippen = Sync.",
       "PropertyInspectorPath": "ui/pi.html",
@@ -54,7 +54,7 @@
     },
     {
       "UUID": "com.flightdeck.msfs.gear",
-      "Name": "Fahrwerk",
+      "Name": "Stream Deck MSFS 2024",
       "Icon": "imgs/list/gear",
       "Tooltip": "Fahrwerk ein/aus (oder nur hoch / nur runter). Drei Lampen wie im Cockpit. Am Boden geschützt.",
       "PropertyInspectorPath": "ui/pi.html",
@@ -63,7 +63,7 @@
     },
     {
       "UUID": "com.flightdeck.msfs.flaps",
-      "Name": "Landeklappen",
+      "Name": "Stream Deck MSFS 2024",
       "Icon": "imgs/list/flaps",
       "Tooltip": "Klappen eine Stufe runter oder hoch, mit Anzeige der aktuellen Stufe.",
       "PropertyInspectorPath": "ui/pi.html",

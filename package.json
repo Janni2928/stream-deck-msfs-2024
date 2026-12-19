@@ -1,6 +1,6 @@
 {
     "name": "stream-deck-msfs-2024",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "Stream Deck Plugin für Microsoft Flight Simulator 2024: Autopilot, Fahrwerk, Klappen, Lichter",
     "scripts": {
         "build": "node scripts/build.mjs",

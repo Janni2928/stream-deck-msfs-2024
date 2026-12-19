@@ -1,4 +1,4 @@
-# Erstellt eine installierbare Datei, z. B. "dist\Stream-Deck-MSFS-2024-v1.1.0.streamDeckPlugin".
+﻿# Erstellt eine installierbare Datei, "dist\Stream Deck MSFS 2024.streamDeckPlugin".
 # Doppelklick darauf installiert das Plugin im Stream Deck.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -11,10 +11,7 @@ Get-ChildItem $stage -Recurse -Include '*.log', '*.map' | Remove-Item -Force
 $logs = Join-Path $stage 'com.flightdeck.msfs.sdPlugin\logs'
 if (Test-Path $logs) { Remove-Item $logs -Recurse -Force }
 $zip = Join-Path $dist 'plugin.zip'
-# Versionsnummer aus dem Manifest (1.1.0.0 -> 1.1.0)
-$manifest = Get-Content (Join-Path $root 'com.flightdeck.msfs.sdPlugin\manifest.json') -Raw | ConvertFrom-Json
-$version = ($manifest.Version -split '\.')[0..2] -join '.'
-$out = Join-Path $dist "Stream-Deck-MSFS-2024-v$version.streamDeckPlugin"
+$out = Join-Path $dist "Stream Deck MSFS 2024.streamDeckPlugin"
 if (Test-Path $zip) { Remove-Item $zip }
 if (Test-Path $out) { Remove-Item $out }
 # tar.exe (in Windows enthalten) schreibt saubere ZIP-Pfade mit "/"
