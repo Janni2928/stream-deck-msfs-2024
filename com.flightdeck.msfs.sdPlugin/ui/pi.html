@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<title>Flight Deck MSFS 2024</title>
+<style>
+	:root { color-scheme: dark; }
+	body { margin: 0; padding: 8px 12px 14px; font: 13px "Segoe UI", Arial, sans-serif; color: #d6d6d6; background: #2d2d2d; }
+	.row { display: flex; align-items: center; margin: 8px 0; gap: 10px; }
+	.row > label { flex: 0 0 96px; color: #969696; text-align: right; }
+	.row > select, .row > input[type=text], .row > input[type=number] { flex: 1; min-width: 0; padding: 5px 6px; color: #d6d6d6; background: #3d3d3d; border: 1px solid #4d4d4d; border-radius: 4px; font: inherit; }
+	.row > input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
+	.hint { margin: 10px 0 0 106px; color: #8a8a8a; font-size: 12px; line-height: 1.45; }
+	.hide { display: none; }
+</style>
+</head>
+<body>
+	<!-- Schalter -->
+	<div data-for="toggle" class="hide">
+		<div class="row"><label for="fn">Funktion</label>
+			<select id="fn" data-key="fn" data-default="ap">
+				<optgroup label="Autopilot">
+					<option value="ap">AP – Autopilot Master</option>
+					<option value="fd">FD – Flight Director</option>
+					<option value="hdg">HDG – Kurs halten</option>
+					<option value="nav">NAV – Navigation</option>
+					<option value="apr">APR – Anflug</option>
+					<option value="bc">REV – Back Course</option>
+					<option value="alt">ALT – Höhe halten</option>
+					<option value="vs">VS – Steigrate</option>
+					<option value="flc">FLC – Flight Level Change</option>
+					<option value="spd">SPD – Geschwindigkeit halten</option>
+					<option value="yd">YD – Yaw Damper</option>
+					<option value="lvl">LVL – Flügel gerade</option>
+					<option value="at">A/T – Autothrottle</option>
+				</optgroup>
+				<optgroup label="Flugzeug">
+					<option value="park">Parkbremse</option>
+					<option value="spoilers">Spoiler scharf</option>
+				</optgroup>
+				<optgroup label="Lichter">
+					<option value="ldg">Landelicht</option>
+					<option value="taxi">Rolllicht</option>
+					<option value="strobe">Strobe</option>
+					<option value="navlt">Positionslichter</option>
+					<option value="beacon">Beacon</option>
+				</optgroup>
+			</select>
+		</div>
+		<div class="row"><label for="label">Beschriftung</label>
+			<input id="label" type="text" data-key="label" placeholder="automatisch" maxlength="8" />
+		</div>
+		<p class="hint">Der grüne Balken zeigt, ob die Funktion im Flugzeug gerade an ist.</p>
+	</div>
+
+	<!-- Wert-Taste + Drehregler -->
+	<div data-for="value dial" class="hide">
+		<div class="row"><label for="target">Wert</label>
+			<select id="target" data-key="target" data-default="hdg">
+				<option value="hdg">HDG – Kurs (Heading Bug)</option>
+				<option value="alt">ALT – Zielhöhe</option>
+				<option value="vs">VS – Steigrate</option>
+				<option value="spd">IAS – Geschwindigkeit</option>
+				<option value="crs">CRS – Kurs NAV1</option>
+			</select>
+		</div>
+	</div>
+	<div data-for="value" class="hide">
+		<div class="row"><label for="mode">Taste macht</label>
+			<select id="mode" data-key="mode" data-default="hold">
+				<option value="hold">Anzeigen + Modus an/aus</option>
+				<option value="inc">Plus (+)</option>
+				<option value="dec">Minus (−)</option>
+				<option value="sync">Sync (auf aktuellen Wert)</option>
+			</select>
+		</div>
+	</div>
+	<div data-for="value dial" class="hide">
+		<div class="row"><label for="step">Schrittweite</label>
+			<input id="step" type="number" min="1" data-key="step" placeholder="Standard" />
+		</div>
+	</div>
+	<div data-for="dial" class="hide">
+		<div class="row"><label for="push">Drücken</label>
+			<select id="push" data-key="push" data-default="hold">
+				<option value="hold">Modus an/aus (Antippen = Sync)</option>
+				<option value="sync">Sync (Antippen = Modus an/aus)</option>
+			</select>
+		</div>
+		<p class="hint">Gedrückt drehen = große Schritte (HDG 10°, ALT 1000 ft, VS 500 ft/min).</p>
+	</div>
+	<div data-for="value" class="hide">
+		<p class="hint">Standard-Schritte: HDG/CRS 1°, ALT 100 ft, VS 100 ft/min, IAS 1 kt. Plus/Minus gedrückt halten zählt schnell weiter.<br>Sync: HDG/CRS → aktueller Kurs, ALT → aktuelle Höhe, VS → 0, IAS → aktuelle Geschwindigkeit.</p>
+	</div>
+
+	<!-- Fahrwerk -->
+	<div data-for="gear" class="hide">
+		<div class="row"><label for="gmode">Taste macht</label>
+			<select id="gmode" data-key="mode" data-default="toggle">
+				<option value="toggle">Ein-/Ausfahren (umschalten)</option>
+				<option value="up">Nur einfahren</option>
+				<option value="down">Nur ausfahren</option>
+			</select>
+		</div>
+		<div class="row"><label for="ground">Bodenschutz</label>
+			<input id="ground" type="checkbox" data-key="groundProtect" data-default="true" />
+		</div>
+		<p class="hint">Bodenschutz: Am Boden wird das Fahrwerk nicht eingefahren. Grün = ausgefahren, rot = fährt gerade, grau = eingefahren.</p>
+	</div>
+
+	<!-- Klappen -->
+	<div data-for="flaps" class="hide">
+		<div class="row"><label for="dir">Richtung</label>
+			<select id="dir" data-key="dir" data-default="down">
+				<option value="down">Eine Stufe runter (ausfahren)</option>
+				<option value="up">Eine Stufe hoch (einfahren)</option>
+			</select>
+		</div>
+	</div>
+
+<script>
+"use strict";
+let ws, ctx, settings = {};
+
+window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => {
+	const ai = JSON.parse(actionInfo);
+	ctx = uuid;
+	settings = ai.payload.settings || {};
+	const kind = ai.action.split(".").pop();
+
+	// Nur die Felder für diese Aktion zeigen
+	document.querySelectorAll("[data-for]").forEach((el) => {
+		el.classList.toggle("hide", !el.dataset.for.split(" ").includes(kind));
+	});
+
+	document.querySelectorAll("[data-key]").forEach((el) => {
+		if (el.closest(".hide")) return;
+		const key = el.dataset.key;
+		const def = el.dataset.default;
+		const val = settings[key];
+		if (el.type === "checkbox") el.checked = val === undefined ? def === "true" : !!val;
+		else el.value = val ?? def ?? "";
+		el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input", () => {
+			settings[key] = el.type === "checkbox" ? el.checked : el.value;
+			ws.send(JSON.stringify({ event: "setSettings", context: ctx, payload: settings }));
+		});
+	});
+
+	ws = new WebSocket("ws://127.0.0.1:" + port);
+	ws.onopen = () => ws.send(JSON.stringify({ event, uuid }));
+};
+</script>
+</body>
+</html>

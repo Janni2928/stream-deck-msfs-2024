@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.flightdeck.msfs",
+  "Name": "Flight Deck MSFS 2024",
+  "Version": "1.0.0.0",
+  "Author": "Flight Deck",
+  "Description": "Autopilot, Fahrwerk, Klappen und Lichter im Microsoft Flight Simulator 2024 – mit Live-Anzeige auf jeder Taste und Drehregler-Support.",
+  "Category": "MSFS 2024",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/plugin",
+  "SDKVersion": 2,
+  "CodePath": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "24",
+    "Debug": "enabled"
+  },
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Software": { "MinimumVersion": "7.1" },
+  "Actions": [
+    {
+      "UUID": "com.flightdeck.msfs.toggle",
+      "Name": "Autopilot-Schalter",
+      "Icon": "imgs/list/toggle",
+      "Tooltip": "AP, FD, HDG, NAV, APR, ALT, VS, FLC, YD, A/T … oder Lichter und Parkbremse. Zeigt live, ob es an ist.",
+      "PropertyInspectorPath": "ui/pi.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/keys/toggle", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.flightdeck.msfs.value",
+      "Name": "Autopilot-Wert",
+      "Icon": "imgs/list/value",
+      "Tooltip": "HDG, ALT, VS, IAS oder CRS: plus, minus, Sync oder Modus an/aus. Gedrückt halten = schnell weiterzählen.",
+      "PropertyInspectorPath": "ui/pi.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/keys/value", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.flightdeck.msfs.dial",
+      "Name": "Autopilot-Drehregler",
+      "Icon": "imgs/list/dial",
+      "Tooltip": "Stream Deck +: drehen = Wert, gedrückt drehen = große Schritte, drücken = Modus an/aus, antippen = Sync.",
+      "PropertyInspectorPath": "ui/pi.html",
+      "Controllers": ["Encoder"],
+      "Encoder": {
+        "layout": "layouts/dial.json",
+        "TriggerDescription": {
+          "Rotate": "Wert ändern (gedrückt: große Schritte)",
+          "Push": "Modus an/aus",
+          "Touch": "Sync"
+        }
+      },
+      "States": [{ "Image": "imgs/keys/value", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.flightdeck.msfs.gear",
+      "Name": "Fahrwerk",
+      "Icon": "imgs/list/gear",
+      "Tooltip": "Fahrwerk ein/aus (oder nur hoch / nur runter). Drei Lampen wie im Cockpit. Am Boden geschützt.",
+      "PropertyInspectorPath": "ui/pi.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/keys/gear", "ShowTitle": false }]
+    },
+    {
+      "UUID": "com.flightdeck.msfs.flaps",
+      "Name": "Landeklappen",
+      "Icon": "imgs/list/flaps",
+      "Tooltip": "Klappen eine Stufe runter oder hoch, mit Anzeige der aktuellen Stufe.",
+      "PropertyInspectorPath": "ui/pi.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/keys/flaps", "ShowTitle": false }]
+    }
+  ]
+}

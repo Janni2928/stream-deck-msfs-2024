@@ -1,0 +1,6 @@
+node_modules/
+com.flightdeck.msfs.sdPlugin/bin/
+com.flightdeck.msfs.sdPlugin/logs/
+com.flightdeck.msfs.sdPlugin/imgs/
+dist/
+*.log

@@ -1,0 +1,22 @@
+# Erstellt eine installierbare Datei "dist\com.flightdeck.msfs.streamDeckPlugin".
+# Doppelklick darauf installiert das Plugin im Stream Deck.
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+$dist = Join-Path $root 'dist'
+$stage = Join-Path $dist 'stage'
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+New-Item -ItemType Directory -Force $stage | Out-Null
+Copy-Item (Join-Path $root 'com.flightdeck.msfs.sdPlugin') $stage -Recurse
+Get-ChildItem $stage -Recurse -Include '*.log', '*.map' | Remove-Item -Force
+$logs = Join-Path $stage 'com.flightdeck.msfs.sdPlugin\logs'
+if (Test-Path $logs) { Remove-Item $logs -Recurse -Force }
+$zip = Join-Path $dist 'plugin.zip'
+$out = Join-Path $dist 'com.flightdeck.msfs.streamDeckPlugin'
+if (Test-Path $zip) { Remove-Item $zip }
+if (Test-Path $out) { Remove-Item $out }
+# tar.exe (in Windows enthalten) schreibt saubere ZIP-Pfade mit "/"
+tar.exe -a -c -f $zip -C $stage 'com.flightdeck.msfs.sdPlugin'
+if ($LASTEXITCODE -ne 0) { throw 'tar fehlgeschlagen' }
+Move-Item $zip $out
+Remove-Item $stage -Recurse -Force
+Write-Host "Paket erstellt: $out" -ForegroundColor Green
